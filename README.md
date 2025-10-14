@@ -113,7 +113,7 @@ int main() {
 
 ### Licensing
 
-This library is MIT-licensed. You're able, free of charge, to modify and redistribute it, but attribution is appreciated. For more information, check the LICENSE in the repository.
+This library is MIT-licensed. You're able, free of charge, to modify and redistribute it, but attribution is appreciated. For more information, check the LICENSE in the repository for do's and don'ts.
 
 ### How to properly utilise this library?
 
@@ -133,6 +133,16 @@ The difference is that they encapsulate both the method and helper macros. For e
 #include "PENQ.h"
 ```
 
+### Documentation
+The library is filled with Doxygen annotations following the Qt style. E.g.:
+```cpp
+//! A class description example.
+/*!
+ \details A more elaborate class description.
+*/
+class ExampleClass {};
+```
+
 ### Why not just use std::ranges or std::views?
 The project's goal is to be a simple lightweight query-builder with low verbosity. The methods implemented
 focus on maintaining readability as a priority with easy chaining. The differences from a compact mode PENQ
@@ -142,7 +152,8 @@ The following examples demonstrate common querying scenarios, comparing PENQ (wi
 
 ###### Example 1:
 **Task:** Filter even numbers and sort them in descending order.
-**std::ranges:**
+
+*std::ranges:*
 ```cpp
 #include <ranges>
 #include <algorithm>
@@ -158,7 +169,7 @@ std::ranges::sort(result, std::greater<>());
 // result: {10, 8, 6, 4, 2}
 ```
 
-**PENQ:**
+*PENQ:*
 ```cpp
 #define PENQ_COMPACT_MODE
 #include "PENQ.h"
@@ -175,7 +186,7 @@ auto result = penq::from(numbers)
 ###### Example 2:
 **Task:** Sort employees by age (ascending), then by last name (descending).
 
-**std::ranges:**
+*std::ranges:*
 ```cpp
 struct Employee {
     std::string firstName;
@@ -192,7 +203,7 @@ std::ranges::sort(result, [](const auto& a, const auto& b) {
 });
 ```
 
-**PENQ:**
+*PENQ:*
 ```cpp
 struct Employee {
     std::string firstName;
@@ -210,7 +221,8 @@ auto result = penq::from(employees)
 
 ###### Example 3:
 **Task:** Extract ages from employees older than 25.
-**std::ranges:**
+
+*std::ranges:*
 ```cpp
 auto filtered = employees
     | std::views::filter([](const auto& e) { return e.age > 25; })
@@ -229,7 +241,8 @@ auto ages = penq::from(employees)
 
 ###### Example 4:
 **Task:** Find the first employee named "Jeremy".
-**std::ranges:**
+
+*std::ranges:*
 ```cpp
 auto it = std::ranges::find_if(employees,
     [](const auto& e) { return e.firstName == "Jeremy"; });
@@ -239,22 +252,22 @@ std::optional<Employee> found = (it != employees.end())
     : std::nullopt;
 ```
 
-**PENQ (Compact Mode):**
+*PENQ:*
 ```cpp
-auto found = penq::from(employees)
+std::optional<Employee> found = penq::from(employees)
     .penqFind(e, e.firstName == "Jeremy");
-// found: std::optional<Employee>
 ```
 
 ###### Example 5:
 **Task:** Count employees older than 30.
-**std::ranges:**
+
+*std::ranges:*
 ```cpp
 auto count = std::ranges::count_if(employees,
     [](const auto& e) { return e.age > 30; });
 ```
 
-**PENQ:**
+*PENQ:*
 ```cpp
 auto count = penq::from(employees)
     .penqWhere(e, e.age > 30)
@@ -264,7 +277,7 @@ auto count = penq::from(employees)
 ###### Example 6:
 **Task:** Find common elements between two datasets.
 
-**std::ranges:**
+*std::ranges:*
 ```cpp
 std::vector<int> vectorA = { /* ... */ };
 std::vector<int> vectorB = { /* ... */ };
@@ -277,7 +290,7 @@ std::ranges::set_intersection(vectorA, vectorB,
     std::back_inserter(intersection));
 ```
 
-**PENQ:**
+*PENQ:*
 ```cpp
 auto setA = penq::from(vectorA);
 auto setB = penq::from(vectorB);
@@ -289,7 +302,8 @@ auto intersection = std::move(setA)
 
 ###### Example 7:
 **Task:** Filter, sort, project, and iterate with index.
-**std::ranges:**
+
+*std::ranges:*
 ```cpp
 auto filtered = employees
     | std::views::filter([](const auto& e) { return e.age > 25; });
@@ -306,7 +320,7 @@ for (const auto& e : sorted) {
 }
 ```
 
-**PENQ:**
+*PENQ:*
 ```cpp
 penq::from(employees)
     .penqWhere(e, e.age > 25)
@@ -324,16 +338,6 @@ Also includes easy iteration and indexed iteration via `forEach()`/`penqForEach(
 
 std::ranges may still provide faster querying that PENQ in it's current implementation.
 Although there are no measures done at this point, the abstraction from PENQ do come at a cost.
-
-### Documentation
-The library is filled with Doxygen annotations following the Qt style. E.g.:
-```cpp
-//! A class description example.
-/*!
- \details A more elaborate class description.
-*/
-class ExampleClass {};
-```
 
 ### Are there other dependencies from other open-source libraries?
 No. This repository is independent, all functions needed are included in the C++ STL.

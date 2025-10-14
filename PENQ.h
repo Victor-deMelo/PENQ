@@ -188,7 +188,7 @@
 
 #ifdef _MSC_VER
 #  define PENQ_INL   __forceinline
-#  define PENQ_NOINL _declspec(noinline)
+#  define PENQ_NOINL __declspec(noinline)
 #else
 #  define PENQ_INL inline
 #  define PENQ_NOINL
@@ -830,8 +830,15 @@ namespace PENQ_NAMESPACE {
          * \note Rvalue-qualified, supports chaining.
          */
         PENQ_ND PENQ_INL PenqDataSet distinct() && {
-            JoinSetOperationFn fn { distinctFn, *this };
-            return std::move(*this).addJoinSetOp(fn);
+            if constexpr (std::equality_comparable<ValueType> && lib::Hashable<ValueType>) {
+                JoinSetOperationFn fn { distinctFnHashable, *this };
+                return std::move(*this).addJoinSetOp(fn);
+            } else if constexpr (std::totally_ordered<ValueType>) {
+                JoinSetOperationFn fn { distinctFnOrdered, *this };
+                return std::move(*this).addJoinSetOp(fn);
+            } else {
+                static_assert((lib::Hashable<ValueType> && std::equality_comparable<ValueType>) || std::totally_ordered<ValueType>, "ValueType must be hashable+equality comparable or totally ordered");
+            }
         }
     /*! \} */
 
@@ -1150,12 +1157,9 @@ namespace PENQ_NAMESPACE {
          * \note The other dataset will be materialized.
          * \return true if both datasets have same elements in the same order.
          */
-    PENQ_ND bool isEqualsIgnoreOrder(PenqDataSet& other, bool ignoreDuplicate = false) requires std::totally_ordered<ValueType> {
+        PENQ_ND bool isEqualsIgnoreOrder(PenqDataSet& other, bool ignoreDuplicate = false) requires std::totally_ordered<ValueType> {
             materialize();
             other.materialize();
-
-            if(m_data.size() != other.m_data.size())
-                return false;
 
             if(ignoreDuplicate) {
                 std::set<ValueType> set1(m_data.begin(), m_data.end());
@@ -1163,6 +1167,9 @@ namespace PENQ_NAMESPACE {
 
                 return set1 == set2;
             }
+
+            if(m_data.size() != other.m_data.size())
+                return false;
 
             auto sortedThis = m_data;
             auto sortedOther = other.m_data;
@@ -1245,7 +1252,7 @@ namespace PENQ_NAMESPACE {
             a.m_data = intercalateSeen(exceptions, a, b, aSize, bSize);
         }
 
-        PENQ_JOIN_SET_FN_DEF(distinctFn) {
+        PENQ_JOIN_SET_FN_DEF(distinctFnHashable) {
             sz aSize = a.m_data.size();
 
             if (aSize <= 1)
@@ -1259,6 +1266,24 @@ namespace PENQ_NAMESPACE {
             for (const auto& item : a.m_data) {
                 auto [it, inserted] = seen.insert(item);
                 if (inserted) {
+                    result.push_back(item);
+                }
+            }
+            a.m_data = std::move(result);
+        }
+
+        PENQ_JOIN_SET_FN_DEF(distinctFnOrdered) {
+            sz aSize = a.m_data.size();
+
+            if (aSize <= 1)
+                return;
+
+            std::set<ValueType> added;
+            ContainerType result;
+            result.reserve(aSize);
+
+            for (const auto& item : a.m_data) {
+                if (added.insert(item).second) {
                     result.push_back(item);
                 }
             }
@@ -1472,7 +1497,7 @@ namespace PENQ_NAMESPACE {
      */
     PENQ_ND auto from(PenqDataSet<T>& dataSet) {
         auto temp = PenqDataSet<T>(dataSet).copy();
-        return PenqDataSet<T>(std::move(temp.m_data));
+        return PenqDataSet<T>(std::move(temp));
     }
 }
 #undef PENQ_ND

@@ -20,7 +20,7 @@
  * \author Victor de Melo
  * \copyright MIT-License - Copyright (c) 2025 Victor de Melo
  * \date 2025
- * \version 0.3.0
+ * \version 0.3.1
  * \brief A single-header library with dataset querying inspired by C#'s LINQ.
 */
 /*
@@ -158,6 +158,7 @@
 #ifndef PENQ_NAMESPACE
 /*!
  * \def PENQ_NAMESPACE
+ *
  * Macro defining the default namespace for PENQ. It can be overriden by defining PENQ_NAMESPACE before including <PENQ.h>.
 */
 #  define PENQ_NAMESPACE penq
@@ -188,7 +189,7 @@
 
 #ifdef _MSC_VER
 #  define PENQ_INL   __forceinline
-#  define PENQ_NOINL _declspec(noinline)
+#  define PENQ_NOINL __declspec(noinline)
 #else
 #  define PENQ_INL inline
 #  define PENQ_NOINL
@@ -275,114 +276,116 @@
 #define PENQ_FIND(var, eval) [](const auto& var) { return eval; }
 #define PENQ_FIND_VALUE(value) value
 
-
-//! The following macros enables a even more compact mode for PENQ, it's disabled by default for not following the default naming conventions.
-#ifdef PENQ_COMPACT_MODE
-
-/*! \defgroup compactMode Compact Mode */
-
-/*! \addtogroup compactMode
+/*! \defgroup penqCompactMode Penq Compact Mode
+ * This mode enables a even more compact syntaxing for PENQ, it's disabled by default for not following the default naming conventions.
+ *
+ * To enable those macros, define PENQ_COMPACT_MODE before including <PENQ.h>.
  * \{
  */
 
-/*!
- * \def penqWhere(var, eval)
- * Compact mode macro that creates a predicate lambda and a where() call.
- *
- * Usage: penq::from(vec).penqWhere(x, x.value > 0).submit();
- *
- * \def penqForEach(var, function)
- * Compact mode macro that creates an action lambda and a forEach() call.
- *
- * Usage: penq::from(vec).penqForEach(x, { x.fn() }).submit();
- *
- * \def penqForEachI(var, indexVar, function)
- * Compact mode macro that creates an action lambda and a forEachI() call.
- *
- * Usage: penq::from(vec).penqForEachI(x, i, { std::cout << i << ": " << x << std::endl; }).submit();
- *
- * \def penqOrderBy(field)
- * Compact mode macro that creates a order selector and a orderBy() call.
- *
- * Usage: penq::from(vec).penqOrderBy(it.field).submit();
- *
- * \def penqOrderByDescending(field)
- * Compact mode macro that creates a order selector and a orderByDescending() call.
- *
- * Usage: penq::from(vec).penqOrderByDescending(it.field).submit();
- *
- * \def penqOrderByItself()
- * Compact mode macro that creates a order selector from itself and a orderBy() call.
- *
- * Usage: penq::from(numberVec).penqOrderByItself().submit();
- *
- * \def penqOrderByDescendingItself()
- * Compact mode macro that creates a order selector from itself and a orderByDescending() call.
- *
- * Usage: penq::from(numberVec).penqOrderByDescendingItself().submit();
- *
- * \def penqThenBy(field)
- * Compact mode macro that creates a order selector and a thenBy() call.
- *
- * Usage: penq::from(vec).penqThenBy(it.field).submit();
- *
- * \def penqThenByDescending(field)
- * Compact mode macro that creates a order selector and a thenByDescending() call.
- *
- * Usage: penq::from(vec).penqThenByDescending(it.field).submit();
- *
- * \def penqThenByItself()
- * Compact mode macro that creates a order selector from itself and a thenBy() call.
- *
- * Usage: penq::from(numberVec).penqThenByItself().submit();
- *
- * \def penqThenByDescendingItself()
- * Compact mode macro that creates a order selector from itself and a thenByDescending() call.
- *
- * Usage: penq::from(numberVec).penqThenByDescendingItself().submit();
- *
- * \def penqSelect(field)
- * Compact mode macro that creates a selector and a select() call.
- *
- * Usage: penq::from(vec).penqSelect(field).submit();
- *
- * \def penqSelectMultiple(var, ...)
- * Compact mode macro that creates a tuple from a select() call.
- *
- * Usage: penq::from(vec).penqSelectMultiple(it, it.field1, it.field2).submit();
- *
- * \def penqAny(var, eval)
- * Compact mode macro that creates a predicated lambda and a any() call.
- *
- * Usage: penq::from(vec).penqAny(x, x.value <= 42);
- *
- * \def penqAnyValue(value)
- * Compact mode macro that creates a predicated that returns true if value is found in a any() call.
- *
- * Usage: penq::from(numberVec).penqAnyValue(42);
- *
- * \def penqAll(var, eval)
- * Compact mode macro that creates a predicated lambda and a all() call.
- *
- * Usage: penq::from(vec).penqAll(x, x.value <= 42);
- *
- * \def penqAllValue(value)
- * Compact mode macro that creates a predicated that returns true if value is found in a all() call.
- *
- * Usage: penq::from(numberVec).penqAll(42);
- *
- * \def penqFind(var, eval)
- * Compact mode macro that creates a predicated lambda and a find() call.
- *
- * Usage: penq::from(vec).penqFind(x, x.value <= 42);
- *
- * \def penqFindValue(value)
- * Compact mode macro that creates a predicated that returns true if value is found in a find() call.
- *
- * Usage: penq::from(numberVec).penqFindValue(42);
-*/
+#if defined(PENQ_COMPACT_MODE) || (defined(DOXYGEN) || defined(__DOXYGEN__))
+//! The following macro definitions are enabled for Doxygen or when PENQ_COMPACT_MODE is defined.
+/*! \addtogroup penqCompactMode
+ * \{
+ */
 
-/*! \} */
+    /*!
+     * \def penqWhere(var, eval)
+     * Compact mode macro that creates a predicate lambda and a where() call.
+     *
+     * Usage: penq::from(vec).penqWhere(x, x.value > 0).submit();
+     *
+     * \def penqForEach(var, function)
+     * Compact mode macro that creates an action lambda and a forEach() call.
+     *
+     * Usage: penq::from(vec).penqForEach(x, { x.fn() }).submit();
+     *
+     * \def penqForEachI(var, indexVar, function)
+     * Compact mode macro that creates an action lambda and a forEachI() call.
+     *
+     * Usage: penq::from(vec).penqForEachI(x, i, { std::cout << i << ": " << x << std::endl; }).submit();
+     *
+     * \def penqOrderBy(field)
+     * Compact mode macro that creates a order selector and a orderBy() call.
+     *
+     * Usage: penq::from(vec).penqOrderBy(it.field).submit();
+     *
+     * \def penqOrderByDescending(field)
+     * Compact mode macro that creates a order selector and a orderByDescending() call.
+     *
+     * Usage: penq::from(vec).penqOrderByDescending(it.field).submit();
+     *
+     * \def penqOrderByItself()
+     * Compact mode macro that creates a order selector from itself and a orderBy() call.
+     *
+     * Usage: penq::from(numberVec).penqOrderByItself().submit();
+     *
+     * \def penqOrderByDescendingItself()
+     * Compact mode macro that creates a order selector from itself and a orderByDescending() call.
+     *
+     * Usage: penq::from(numberVec).penqOrderByDescendingItself().submit();
+     *
+     * \def penqThenBy(field)
+     * Compact mode macro that creates a order selector and a thenBy() call.
+     *
+     * Usage: penq::from(vec).penqThenBy(it.field).submit();
+     *
+     * \def penqThenByDescending(field)
+     * Compact mode macro that creates a order selector and a thenByDescending() call.
+     *
+     * Usage: penq::from(vec).penqThenByDescending(it.field).submit();
+     *
+     * \def penqThenByItself()
+     * Compact mode macro that creates a order selector from itself and a thenBy() call.
+     *
+     * Usage: penq::from(numberVec).penqThenByItself().submit();
+     *
+     * \def penqThenByDescendingItself()
+     * Compact mode macro that creates a order selector from itself and a thenByDescending() call.
+     *
+     * Usage: penq::from(numberVec).penqThenByDescendingItself().submit();
+     *
+     * \def penqSelect(field)
+     * Compact mode macro that creates a selector and a select() call.
+     *
+     * Usage: penq::from(vec).penqSelect(field).submit();
+     *
+     * \def penqSelectMultiple(var, ...)
+     * Compact mode macro that creates a tuple from a select() call.
+     *
+     * Usage: penq::from(vec).penqSelectMultiple(it, it.field1, it.field2).submit();
+     *
+     * \def penqAny(var, eval)
+     * Compact mode macro that creates a predicated lambda and a any() call.
+     *
+     * Usage: penq::from(vec).penqAny(x, x.value <= 42);
+     *
+     * \def penqAnyValue(value)
+     * Compact mode macro that creates a predicated that returns true if value is found in a any() call.
+     *
+     * Usage: penq::from(numberVec).penqAnyValue(42);
+     *
+     * \def penqAll(var, eval)
+     * Compact mode macro that creates a predicated lambda and a all() call.
+     *
+     * Usage: penq::from(vec).penqAll(x, x.value <= 42);
+     *
+     * \def penqAllValue(value)
+     * Compact mode macro that creates a predicated that returns true if value is found in a all() call.
+     *
+     * Usage: penq::from(numberVec).penqAll(42);
+     *
+     * \def penqFind(var, eval)
+     * Compact mode macro that creates a predicated lambda and a find() call.
+     *
+     * Usage: penq::from(vec).penqFind(x, x.value <= 42);
+     *
+     * \def penqFindValue(value)
+     * Compact mode macro that creates a predicated that returns true if value is found in a find() call.
+     *
+     * Usage: penq::from(numberVec).penqFindValue(42);
+    */
+
     #define penqWhere(var, eval) where(PENQ_WHERE(var, eval))
     #define penqForEach(var, function) forEach(PENQ_FOREACH(var, function))
     #define penqForEachI(var, indexVar, function) forEach(PENQ_FOREACH_I(var, indexVar, function))
@@ -402,8 +405,15 @@
     #define penqAllValue(value) all(PENQ_ALL_VALUE(value))
     #define penqFind(var, eval) find(PENQ_FIND(var, eval))
     #define penqFindValue(value) find(PENQ_FIND_VALUE(value))
+/*! \} */ // end of addgroup penqCompactMode
 #endif
+/*! \} */ // end of group penqCompactMode
 
+/*!
+ * \namespace penq
+ * \brief The main PENQ namespace, which can be overridden by defining PENQ_NAMESPACE before including <PENQ.h>.
+ * \{
+ */
 namespace PENQ_NAMESPACE {
 
     namespace lib {
@@ -457,11 +467,14 @@ namespace PENQ_NAMESPACE {
 
     constexpr i32 MAJOR_VERSION = 0; //!< PENQ major version
     constexpr i32 MINOR_VERSION = 3; //!< PENQ minor version
-    constexpr i32 PATCH_VERSION = 0; //!< PENQ patch version
+    constexpr i32 PATCH_VERSION = 1; //!< PENQ patch version
 
+    /*!
+     * \brief Returns the PENQ version as a string in the format "MAJOR.MINOR.PATCH".
+     */
     PENQ_ND PENQ_INL static std::string versionToString() {
         return std::to_string(MAJOR_VERSION) + "." + std::to_string(MINOR_VERSION) + "." + std::to_string(PATCH_VERSION);
-    } //!< Returns the PENQ version as a string "MAJOR.MINOR.PATCH"
+    }
 
     //##########################################################################
     // * PenqDataSet
@@ -477,8 +490,12 @@ namespace PENQ_NAMESPACE {
      *   materialization from multiple threads requires external
      *   synchronization.
      *
-     * \note About iterators:
-     * - const Iterators do not materialize the dataset, make sure to call
+     * \note About iterators and const-references:
+     * - Const references to PenqDataSet do NOT materialize the dataset,
+     *   so make sure to call a terminal operation (like submit()) before
+     *   passing const references around.
+     * - const Iterators also do not materialize the dataset, they work directly
+     *   with the internal std::vector<T> make sure to call
      *   a terminal operation (like submit()) before using const iterators.
      *
      * \section overview Overview
@@ -582,7 +599,7 @@ namespace PENQ_NAMESPACE {
         PenqDataSet(PenqDataSet&&) = default;
         PenqDataSet& operator=(PenqDataSet&&) = default;
 
-    /*! \} */
+    /*! \} */ // end of Constructors
 
     /*! \name Factory methods
      *  \{
@@ -603,9 +620,12 @@ namespace PENQ_NAMESPACE {
 
             return PenqDataSet(ContainerType(amount, value));
         }
-    /*! \} */
+    /*! \} */ // end of Factory methods
 
     /*! \name Iterators
+     * It's noteworthy the fact that const iterators do NOT materialize the dataset,
+     * so make sure to call a terminal operation (like submit()) before using const iterators.
+     * or passing const references of PenqDataSet around.
      *  \{
      */
         //##########################################################################
@@ -627,7 +647,7 @@ namespace PENQ_NAMESPACE {
         ConstReverseIterator crbegin() const { return m_data.rbegin(); }
         ConstReverseIterator rend() const { return m_data.rend(); }
         ConstReverseIterator crend() const { return m_data.rend(); }
-    /*! \} */
+    /*! \} */ // end of iterators
 
     /*! \name Filter operations
      * \{
@@ -830,8 +850,15 @@ namespace PENQ_NAMESPACE {
          * \note Rvalue-qualified, supports chaining.
          */
         PENQ_ND PENQ_INL PenqDataSet distinct() && {
-            JoinSetOperationFn fn { distinctFn, *this };
-            return std::move(*this).addJoinSetOp(fn);
+            if constexpr (std::equality_comparable<ValueType> && lib::Hashable<ValueType>) {
+                JoinSetOperationFn fn { distinctFnHashable, *this };
+                return std::move(*this).addJoinSetOp(fn);
+            } else if constexpr (std::totally_ordered<ValueType>) {
+                JoinSetOperationFn fn { distinctFnOrdered, *this };
+                return std::move(*this).addJoinSetOp(fn);
+            } else {
+                static_assert((lib::Hashable<ValueType> && std::equality_comparable<ValueType>) || std::totally_ordered<ValueType>, "ValueType must be hashable+equality comparable or totally ordered");
+            }
         }
     /*! \} */
 
@@ -1150,12 +1177,9 @@ namespace PENQ_NAMESPACE {
          * \note The other dataset will be materialized.
          * \return true if both datasets have same elements in the same order.
          */
-    PENQ_ND bool isEqualsIgnoreOrder(PenqDataSet& other, bool ignoreDuplicate = false) requires std::totally_ordered<ValueType> {
+        PENQ_ND bool isEqualsIgnoreOrder(PenqDataSet& other, bool ignoreDuplicate = false) requires std::totally_ordered<ValueType> {
             materialize();
             other.materialize();
-
-            if(m_data.size() != other.m_data.size())
-                return false;
 
             if(ignoreDuplicate) {
                 std::set<ValueType> set1(m_data.begin(), m_data.end());
@@ -1163,6 +1187,9 @@ namespace PENQ_NAMESPACE {
 
                 return set1 == set2;
             }
+
+            if(m_data.size() != other.m_data.size())
+                return false;
 
             auto sortedThis = m_data;
             auto sortedOther = other.m_data;
@@ -1245,7 +1272,7 @@ namespace PENQ_NAMESPACE {
             a.m_data = intercalateSeen(exceptions, a, b, aSize, bSize);
         }
 
-        PENQ_JOIN_SET_FN_DEF(distinctFn) {
+        PENQ_JOIN_SET_FN_DEF(distinctFnHashable) {
             sz aSize = a.m_data.size();
 
             if (aSize <= 1)
@@ -1259,6 +1286,24 @@ namespace PENQ_NAMESPACE {
             for (const auto& item : a.m_data) {
                 auto [it, inserted] = seen.insert(item);
                 if (inserted) {
+                    result.push_back(item);
+                }
+            }
+            a.m_data = std::move(result);
+        }
+
+        PENQ_JOIN_SET_FN_DEF(distinctFnOrdered) {
+            sz aSize = a.m_data.size();
+
+            if (aSize <= 1)
+                return;
+
+            std::set<ValueType> added;
+            ContainerType result;
+            result.reserve(aSize);
+
+            for (const auto& item : a.m_data) {
+                if (added.insert(item).second) {
                     result.push_back(item);
                 }
             }
@@ -1362,7 +1407,7 @@ namespace PENQ_NAMESPACE {
             m_state = isPrimary ? QueryState::Sorted : QueryState::ThenSorted;
         }
 
-        constexpr bool isMaterialized() {
+        constexpr bool isMaterialized() const noexcept {
             return m_state == QueryState::Materialized;
         }
 
@@ -1472,13 +1517,16 @@ namespace PENQ_NAMESPACE {
      */
     PENQ_ND auto from(PenqDataSet<T>& dataSet) {
         auto temp = PenqDataSet<T>(dataSet).copy();
-        return PenqDataSet<T>(std::move(temp.m_data));
+        return PenqDataSet<T>(std::move(temp));
     }
 }
+
 #undef PENQ_ND
 #undef PENQ_INL
 #undef PENQ_NOINL
 #undef PENQ_JOIN_SET_FN_DEF
+
+/*! \} */ // end of namespace PENQ_NAMESPACE
 
 /*
  *******************************************************************************************************************

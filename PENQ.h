@@ -20,7 +20,7 @@
  * \author Victor de Melo
  * \copyright MIT-License - Copyright (c) 2025 Victor de Melo
  * \date 2025
- * \version 0.3.0
+ * \version 0.3.1
  * \brief A single-header library with dataset querying inspired by C#'s LINQ.
 */
 /*
@@ -467,7 +467,7 @@ namespace PENQ_NAMESPACE {
 
     constexpr i32 MAJOR_VERSION = 0; //!< PENQ major version
     constexpr i32 MINOR_VERSION = 3; //!< PENQ minor version
-    constexpr i32 PATCH_VERSION = 0; //!< PENQ patch version
+    constexpr i32 PATCH_VERSION = 1; //!< PENQ patch version
 
     /*!
      * \brief Returns the PENQ version as a string in the format "MAJOR.MINOR.PATCH".

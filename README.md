@@ -4,23 +4,22 @@ A single-header, MIT-licensed, library with dataset querying inspired by C#'s LI
 Made for easier and cleaner queries. It utilises function chaining to provide efficient query-building.
 
 ## How does it work?
-The template class `PenqDataSet<T>` provides a query builder and its methods
-for chaining queries, filtering, and sorting. It stores data in internal
-containers that do not affect the original source, unless the original is moved into it.
+The template class `PenqDataSet<T>` is a query builder that
+chains methods as querying, filtering, and sorting. It stores the data in internal
+containers that do not affect the original source, but the original can be moved into it.
 `PenqDataSet` supports filtering, multi-key sorting, joining and set-selection
-operations, and a set of terminal operations that materialize the results.
-The built-in query builder provides methods that build rvalue-qualified queries, allowing chaining
-on temporaries.
+operations.
 
-Only terminal operations (submit, copy, forEach, select, find, etc.) call
-`materialize()`, which applies accumulated filters, performs sorting,
+Only terminal operations (submit, copy, forEach, select, find, etc.) calls
+`materialize()`, which applies accumulated filters, sorts,
 and executes any join/set operations. This enables optimal performance,
 as it avoids unnecessary copies during query building.
 
 ##### Noteworthy
-- Materialization is only triggered when necessary, if there are no filters or sorts left to do, nothing is done. Do not worry about calling multiple terminal operations from a single `PenqDataSet`, it'll not waste resources.
-- Many mutating/query-building methods are rvalue-qualified ("&&") to enable efficient chaining. The intention is chaining on temporaries or moved datasets for lower verbosity and higher performance, e.g. penq::from(vec).where(...).orderBy(...)
-- Provides several set operations (distinct, join, intersect, except). They require ValueType to be comparable/orderable.
+- Materialization is only triggered when necessary, if there are no filters or sorts left to do, nothing is done. Do not worry about calling multiple terminal operations from a single `PenqDataSet`, just make sure to materialize before passing the data around.
+- Excluding terminal ops, methods are rvalue-qualified ("&&") to enable efficient chaining. You'll get the lower verbosity with higher performance, e.g. penq::from(vec).where(...).orderBy(...)
+- Provides several set operations (distinct, join, intersect, except).
+- Methods are constrained, leading to compatibility compile-time checks.
 
 ### Usage Examples:
 
@@ -87,16 +86,18 @@ int main() {
             .orderBy(PENQ_ORDER_BY(lastName));
 
 
+    // Iteration with lambdas and function pointers.
     allJeremies.forEach(PENQ_FOREACH(
         p, { LOG_INFO(p.firstName); } // LOG_INFO is NOT INCLUDED in PENQ, it's just a pseudo-function.
     ));
 
-    auto printAges = [] (int n) { LOG_INFO(n); }; // LOG_INFO is NOT INCLUDED in PENQ, it's just a pseudo-function.
+    auto printAges = [] (int n) { LOG_INFO(n); }; // LOG_INFO NOT included.
 
     penq::from(allJeremies)
             .select(PENQ_SELECT(age))
             .forEach(printAges);
 
+   // Filtering
     auto allJeremiesAgesAndLastNames =
         penq::from(allJeremies)
             .select(PENQ_SELECT_MULTIPLE(p, p.age, p.lastName))
@@ -106,7 +107,6 @@ int main() {
         penq::from(employees)
             .where(PENQ_WHERE(p, p.age > 60))
             .count();
-
 ```
 
 # FAQ
@@ -117,15 +117,17 @@ This library is MIT-licensed. You're able, free of charge, to modify and redistr
 
 ### How to properly utilise this library?
 
-The library is a header-only template library made for C++20; there are no separate compilation units
-in the codebase. It's safe to include the file anywhere in your code. You can also change the
-default namespace from `penq` by defining `PENQ_NAMESPACE` before inclusion.
+The library is a header-only template library made for C++20. It's safe to include the file anywhere in your code.
 
-Some helper macros are provided to reduce verbosity, like `PENQ_WHERE()`, `PENQ_FOREACH()`, etc. For example, `PENQ_WHERE(var, eval)` expands to: `[](const auto& var) { return eval; }`.
+Some helper macros are provided to reduce verbosity, like `PENQ_WHERE()`, `PENQ_FOREACH()`, etc. For example, `PENQ_WHERE(var, eval)`, which expands to the predicate: `[](const auto& var) -> bool { return eval; }`.
 
-There's subset of macros  disabled by default, as they do not follow the standard naming conventions. They reduce verbose even more, but have names like `penqWhere()`, `penqForEach()`, etc.
-The difference is that they encapsulate both the method and helper macros. For example: `penqWhere(var, eval)` expands to `where(PENQ_WHERE(var, eval))`. To enable those macros, define
+There's subset of macros  disabled by default, as they do not follow the standard naming conventions. They reduce verbose even more, with macros named like `penqWhere()`, `penqForEach()`, etc.
+They encapsulate both the method call and the helper macro. For example: `penqWhere(var, eval)` expands to `where(PENQ_WHERE(var, eval))`. To enable those macros, define
 `PENQ_COMPACT_MODE` before including the header.
+
+If you define `PENQ_NAMESPACE`, you can override the default namespace. Avoid this unnecessary step, it's useful to if needed.
+
+**NOTE:** These configurations only work within the first include in the project, subsequent includes are protected by #pragma once.
 
 ```cpp
 #define PENQ_NAMESPACE optional_custom_namespace
@@ -144,11 +146,20 @@ class ExampleClass {};
 ```
 
 ### Why not just use std::ranges or std::views?
+
+###### Key Differences
+The verbosity is kept at minimal while readability at high. There's not a significant
+difference in lines, but methods provides a clean way to recognize the exact querying.
+Also includes easy iteration and indexed iteration via `forEach()`/`penqForEach()` and `forEachI()`/`penqForEachI()`.
+
+std::ranges may still provide faster querying that PENQ in it's current implementation.
+Although there are no measures done at this point, the abstraction from PENQ do come at a cost.
+
 The project's goal is to be a simple lightweight query-builder with low verbosity. The methods implemented
 focus on maintaining readability as a priority with easy chaining. The differences from a compact mode PENQ
 to std::ranges are quite substantial.
 
-The following examples demonstrate common querying scenarios, comparing PENQ (with `PENQ_COMPACT_MODE` enabled) against equivalent `std::ranges` implementations.
+The following examples demonstrate the verbosity difference, comparing PENQ (with `PENQ_COMPACT_MODE` enabled) against equivalent `std::ranges` implementations.
 
 ###### Example 1:
 **Task:** Filter even numbers and sort them in descending order.
@@ -316,7 +327,8 @@ std::ranges::sort(sorted, [](const auto& a, const auto& b) {
 
 std::size_t i = 0;
 for (const auto& e : sorted) {
-    std::cout << i++ << ": " << e.firstName << " " << e.lastName << "\n";
+    std::cout << i << ": " << e.firstName << " " << e.lastName << "\n";
+    ++i;
 }
 ```
 
@@ -331,16 +343,9 @@ penq::from(employees)
     });
 ```
 
-###### Key Differences Summary
-The verbosity is kept at minimal while readability at high. There's not a significant
-difference in lines, but methods provides a clean way to recognize the exact querying.
-Also includes easy iteration and indexed iteration via `forEach()`/`penqForEach()` and `forEachI()`/`penqForEachI()`.
-
-std::ranges may still provide faster querying that PENQ in it's current implementation.
-Although there are no measures done at this point, the abstraction from PENQ do come at a cost.
-
 ### Are there other dependencies from other open-source libraries?
 No. This repository is independent, all functions needed are included in the C++ STL.
 
 ### What does PENQ stand for?
 Purple Engine Querying, where "Purple Engine" is a soon-to-be cross-platform game engine written in C++23.
+
